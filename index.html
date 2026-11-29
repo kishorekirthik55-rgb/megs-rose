@@ -2,718 +2,1073 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
   <meta name="theme-color" content="#060208" />
-  <title>Megs & Kishore in Every Language</title>
+  <title>Megs in Every Language</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@700&family=Noto+Sans+Bengali:wght@700&family=Noto+Sans+Devanagari:wght@700&family=Noto+Sans+Hebrew:wght@700&family=Noto+Sans+JP:wght@700&family=Noto+Sans+KR:wght@700&family=Noto+Sans+SC:wght@700&family=Noto+Sans+Tamil:wght@700&family=Noto+Sans+Telugu:wght@700&family=Noto+Sans+Thai:wght@700&family=Playfair+Display:wght@700&display=swap"
+    rel="stylesheet"
+  />
+
   <style>
-    /* Reset and base styling */
-    * {
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
     }
 
-    html, body {
-      width: 100%;
-      height: 100dvh;
-      background-color: #060208;
-      color: #fff;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      overflow: hidden;
-      touch-action: manipulation;
-    }
-
+    html,
     body {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: env(safe-area-inset-top, 8px) 8px calc(env(safe-area-inset-bottom, 12px) + 10px) 8px;
-    }
-
-    .canvas-wrap {
-      flex: 1;
       width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 0;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #000208;
+      overscroll-behavior: none;
+      user-select: none;
+      -webkit-user-select: none;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
 
     canvas {
       display: block;
-      width: min(96vw, 76dvh);
-      height: min(96vw, 76dvh);
-      max-width: 800px;
-      max-height: 800px;
-      cursor: pointer;
     }
 
-    .controls {
+    /* Layer 1: Full-Viewport Heart-Shaped Butterfly Tunnel */
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
       width: 100%;
-      max-width: 460px;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Layer 2: Perfectly Centered Typographic Rose */
+    .rose-stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
       display: flex;
-      flex-wrap: wrap;
+      align-items: center;
       justify-content: center;
-      gap: 6px;
-      background: rgba(255, 255, 255, 0.06);
-      padding: 8px 10px;
-      border-radius: 22px;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right)
+        env(safe-area-inset-bottom) env(safe-area-inset-left);
+      pointer-events: none;
+    }
+
+    #roseCanvas {
+      display: block;
+      margin: auto;
+    }
+
+    /* Minimal Safe-Area-Aware Replay Control */
+    .replay-btn {
+      position: fixed;
+      z-index: 10;
+      bottom: max(1rem, env(safe-area-inset-bottom));
+      right: max(1rem, env(safe-area-inset-right));
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.55rem 0.9rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(251, 207, 232, 0.28);
+      background: rgba(20, 6, 30, 0.65);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      z-index: 10;
-    }
-
-    button {
-      background: transparent;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      color: #eee;
-      padding: 7px 12px;
-      border-radius: 18px;
-      cursor: pointer;
-      font-size: 12px;
+      color: rgba(252, 231, 243, 0.92);
+      font-size: 0.75rem;
       font-weight: 500;
-      line-height: 1;
-      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+      letter-spacing: 0.03em;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
     }
 
-    button:active {
-      transform: scale(0.94);
+    .replay-btn:hover {
+      background: rgba(48, 14, 68, 0.85);
+      border-color: rgba(251, 207, 232, 0.48);
     }
 
-    button.active {
-      background: #e33b60;
-      border-color: #e33b60;
-      color: #fff;
-      font-weight: 600;
+    .replay-btn:active {
+      transform: scale(0.95);
     }
 
-    @media (max-width: 639px) {
-      canvas {
-        width: min(98vw, calc((100dvh - 82px) * 410 / 720));
-        height: min(calc(100dvh - 82px), calc(98vw * 720 / 410));
-        max-width: 98vw;
-        max-height: calc(100dvh - 82px);
-        aspect-ratio: 410 / 720;
-      }
-    }
-
-    @media (max-width: 380px) {
-      button {
-        padding: 6px 9px;
-        font-size: 11px;
-      }
-      .controls {
-        gap: 5px;
-        padding: 7px 8px;
-      }
+    .replay-btn svg {
+      width: 0.88rem;
+      height: 0.88rem;
+      color: #f9a8d4;
+      flex-shrink: 0;
     }
   </style>
 </head>
 <body>
-  <!-- Main Rose Typography Canvas -->
-  <div class="canvas-wrap">
-    <canvas id="roseCanvas"></canvas>
-  </div>
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
 
-  <!-- Theme & Replay Controls -->
-  <div class="controls">
-    <button class="active" onclick="setTheme('crimson', this)">Crimson</button>
-    <button onclick="setTheme('cyberpunk', this)">Cyber</button>
-    <button onclick="setTheme('gold', this)">Gold</button>
-    <button onclick="setTheme('ocean', this)">Cyan</button>
-    <button onclick="replay()">↻ Replay</button>
-  </div>
+  <main class="rose-stage" aria-label="Megs in Every Language Typographic Rose">
+    <canvas id="roseCanvas"></canvas>
+  </main>
+
+  <button
+    id="replayBtn"
+    type="button"
+    class="replay-btn"
+    title="Replay Rose Bloom"
+    aria-label="Replay Rose Bloom"
+  >
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+      <path d="M3 3v5h5" />
+    </svg>
+    <span>Replay</span>
+  </button>
 
   <script>
-    const canvas = document.getElementById("roseCanvas");
-    const ctx = canvas.getContext("2d");
+    (function () {
+      "use strict";
 
-    // Full 800x800 logical coordinate space; mobile tightly crops around the rose bounding box
-    const W = 800, H = 800;
-    const DURATION = 10;
-    const ANIM = 38;
-    const LIFT = 32;
-    const BG = "#060208";
+      const SEED = 17;
 
-    let isMobile = window.innerWidth < 640;
-    let viewX = 0, viewY = 0, viewW = W, viewH = H;
-
-    function updateViewportMetrics() {
-      isMobile = window.innerWidth < 640;
-      if (isMobile) {
-        viewX = 195;
-        viewY = 68;
-        viewW = 410;
-        viewH = 720;
-      } else {
-        viewX = 0;
-        viewY = 0;
-        viewW = W;
-        viewH = H;
+      function createRng(seed) {
+        let a = seed >>> 0;
+        return function next() {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
       }
-    }
 
-    function setupCanvasResolution() {
-      updateViewportMetrics();
-      const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 2.5), 4);
-      canvas.width = Math.round(viewW * dpr);
-      canvas.height = Math.round(viewH * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, -viewX * dpr, -viewY * dpr);
-    }
+      const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
 
-    setupCanvasResolution();
+      function hexToRgb(hex) {
+        const clean = hex.replace("#", "");
+        return [
+          parseInt(clean.slice(0, 2), 16),
+          parseInt(clean.slice(2, 4), 16),
+          parseInt(clean.slice(4, 6), 16)
+        ];
+      }
 
-    function handleResize() {
-      const wasMobile = isMobile;
-      setupCanvasResolution();
-      if (wasMobile !== isMobile) {
+      function mixRgb(a, b, k) {
+        return [
+          Math.round(a[0] + (b[0] - a[0]) * k),
+          Math.round(a[1] + (b[1] - a[1]) * k),
+          Math.round(a[2] + (b[2] - a[2]) * k)
+        ];
+      }
+
+      function rgbCss(rgb, alpha = 1) {
+        if (alpha >= 0.999) {
+          return `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
+        }
+        return `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha.toFixed(3)})`;
+      }
+
+      /* --------------------------------------------------------------------------
+         LAYER 1: HEART-SHAPED BUTTERFLY TUNNEL (PORTED FROM butterfly.py)
+         -------------------------------------------------------------------------- */
+      const bgCanvas = document.getElementById("bgCanvas");
+      const bgCtx = bgCanvas.getContext("2d", { alpha: false });
+
+      let viewW = window.innerWidth;
+      let viewH = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      function createButterflySprite() {
+        const raw = document.createElement("canvas");
+        raw.width = 400;
+        raw.height = 400;
+        const ctx = raw.getContext("2d");
+
+        const colorOuter = "rgb(75, 0, 130)";
+        const colorInner = "rgb(186, 85, 211)";
+
+        const ltOuter = [
+          [200, 200],
+          [140, 60],
+          [60, 20],
+          [10, 80],
+          [30, 170],
+          [100, 210]
+        ];
+        const ltInner = [
+          [200, 200],
+          [140, 80],
+          [75, 45],
+          [35, 90],
+          [50, 160],
+          [100, 200]
+        ];
+        const lbOuter = [
+          [200, 200],
+          [100, 210],
+          [30, 290],
+          [50, 370],
+          [130, 360],
+          [170, 270]
+        ];
+        const lbInner = [
+          [200, 200],
+          [100, 220],
+          [50, 285],
+          [65, 345],
+          [125, 335],
+          [160, 270]
+        ];
+
+        const mirrorX = (pts) => pts.map(([x, y]) => [400 - x, y]);
+        const rtOuter = mirrorX(ltOuter);
+        const rtInner = mirrorX(ltInner);
+        const rbOuter = mirrorX(lbOuter);
+        const rbInner = mirrorX(lbInner);
+
+        function drawPoly(pts, fill) {
+          ctx.beginPath();
+          ctx.moveTo(pts[0][0], pts[0][1]);
+          for (let i = 1; i < pts.length; i++) {
+            ctx.lineTo(pts[i][0], pts[i][1]);
+          }
+          ctx.closePath();
+          ctx.fillStyle = fill;
+          ctx.fill();
+        }
+
+        drawPoly(ltOuter, colorOuter);
+        drawPoly(rtOuter, colorOuter);
+        drawPoly(lbOuter, colorOuter);
+        drawPoly(rbOuter, colorOuter);
+
+        drawPoly(ltInner, colorInner);
+        drawPoly(rtInner, colorInner);
+        drawPoly(lbInner, colorInner);
+        drawPoly(rbInner, colorInner);
+
+        ctx.beginPath();
+        ctx.ellipse(200, 200, 8, 80, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "rgb(10, 20, 40)";
+        ctx.fill();
+
+        const sprite = document.createElement("canvas");
+        sprite.width = 120;
+        sprite.height = 120;
+        const sCtx = sprite.getContext("2d");
+        sCtx.imageSmoothingEnabled = true;
+        sCtx.imageSmoothingQuality = "high";
+        sCtx.drawImage(raw, 0, 0, 120, 120);
+        return sprite;
+      }
+
+      const butterflySprite = createButterflySprite();
+
+      const baseHeart = [];
+      for (let i = 0; i < 45; i++) {
+        const t = (i * Math.PI * 2) / 45;
+        const x = 16 * Math.pow(Math.sin(t), 3);
+        const y = -(
+          13 * Math.cos(t) -
+          5 * Math.cos(2 * t) -
+          2 * Math.cos(3 * t) -
+          Math.cos(4 * t)
+        );
+        const tilt = ((Math.random() * 31 - 15) * Math.PI) / 180;
+        const flapSpeed = 0.01 + Math.random() * 0.01;
+        const flapOffset = Math.random() * Math.PI * 2;
+        baseHeart.push({ x, y, tilt, flapSpeed, flapOffset });
+      }
+
+      const activeRings = [0.05, 0.15, 0.4, 1.0, 2.5, 6.0, 14.0, 32.0, 75.0];
+      const GROWTH_RATE = 1.012;
+      const MAX_PARTICLES = 420;
+      const particles = [];
+
+      function drawButterflyRing(scale, ticks, dt60) {
+        const size = Math.max(1, Math.floor(15 * Math.sqrt(scale)));
+        if (size < 3) return;
+
+        const cx = viewW / 2;
+        const cy = viewH / 2;
+        const mobileScaleFactor = Math.max(0.62, Math.min(viewW, viewH) / 800);
+        const spread = scale * 7 * mobileScaleFactor;
+
+        for (let i = 0; i < baseHeart.length; i++) {
+          const b = baseHeart[i];
+          const px = cx + b.x * spread;
+          const py = cy + b.y * spread;
+
+          const cullMargin = size * 1.4;
+          if (
+            px < -cullMargin ||
+            px > viewW + cullMargin ||
+            py < -cullMargin ||
+            py > viewH + cullMargin
+          ) {
+            continue;
+          }
+
+          const flap = Math.abs(Math.sin(ticks * b.flapSpeed + b.flapOffset));
+          const width = Math.max(1, Math.floor(size * (0.15 + flap * 0.85)));
+
+          bgCtx.save();
+          bgCtx.translate(px, py);
+          bgCtx.rotate(b.tilt);
+
+          bgCtx.globalCompositeOperation = "source-over";
+          bgCtx.globalAlpha = 1;
+          bgCtx.drawImage(butterflySprite, -width / 2, -size / 2, width, size);
+
+          const glowW = Math.max(1, Math.floor(width * 1.3));
+          const glowH = Math.floor(size * 1.3);
+          bgCtx.globalCompositeOperation = "lighter";
+          bgCtx.globalAlpha = 0.55;
+          bgCtx.drawImage(butterflySprite, -glowW / 2, -glowH / 2, glowW, glowH);
+
+          bgCtx.restore();
+
+          if (particles.length < MAX_PARTICLES && Math.random() < 0.15 * dt60) {
+            const maxLife = 20 + Math.floor(Math.random() * 21);
+            particles.push({
+              x: px + (Math.random() - 0.5) * (size * 0.66),
+              y: py + (Math.random() - 0.5) * (size * 0.66),
+              dx: Math.random() - 0.5,
+              dy: Math.random() - 0.5,
+              size: Math.max(2, Math.floor(size / 6)),
+              life: maxLife,
+              maxLife
+            });
+          }
+        }
+      }
+
+      function updateAndDrawParticles(dt60) {
+        if (particles.length === 0) return;
+
+        bgCtx.save();
+        bgCtx.globalCompositeOperation = "lighter";
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.dx * dt60;
+          p.y += p.dy * dt60;
+          p.life -= dt60;
+
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          const ratio = clamp(p.life / p.maxLife);
+          const alpha = ratio * (200 / 255);
+          const curSize = Math.max(1, Math.floor(p.size * ratio));
+
+          bgCtx.fillStyle = `rgba(186, 85, 211, ${alpha.toFixed(3)})`;
+          bgCtx.fillRect(p.x - curSize / 2, p.y - curSize / 2, curSize, curSize);
+        }
+
+        bgCtx.restore();
+      }
+
+      function stepButterflyTunnel(ticks, dt60) {
+        bgCtx.save();
+        bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        bgCtx.globalCompositeOperation = "source-over";
+        bgCtx.globalAlpha = 1;
+        bgCtx.fillStyle = "#000208";
+        bgCtx.fillRect(0, 0, viewW, viewH);
+
+        for (let i = 0; i < activeRings.length; i++) {
+          activeRings[i] *= Math.pow(GROWTH_RATE, dt60);
+          if (activeRings[i] > 150.0) {
+            activeRings[i] = 0.05;
+          }
+        }
+
+        const sortedRings = activeRings.slice().sort((a, b) => a - b);
+        for (let i = 0; i < sortedRings.length; i++) {
+          drawButterflyRing(sortedRings[i], ticks, dt60);
+        }
+
+        updateAndDrawParticles(dt60);
+        bgCtx.restore();
+      }
+
+      /* --------------------------------------------------------------------------
+         LAYER 2: CENTERED MULTILINGUAL TYPOGRAPHIC ROSE
+         -------------------------------------------------------------------------- */
+      const roseCanvas = document.getElementById("roseCanvas");
+      const roseCtx = roseCanvas.getContext("2d");
+
+      const settledCanvas = document.createElement("canvas");
+      const settledCtx = settledCanvas.getContext("2d");
+
+      const LOGICAL_SIZE = 800;
+      const DURATION_SEC = 10;
+      const ANIM_FRAMES = 38;
+      const LIFT = 32;
+      const GAP = 3;
+
+      const PHRASES = [
+        "MEGS", "Megs", "megs", "МЕГС", "Мегс",
+        "메그스", "メグス", "梅格斯", "मेग्स",
+        "Μέγκς", "เมกส์", "מגס", "ميغز",
+        "మెగ్స్", "மெக்ஸ்", "মেগস"
+      ];
+
+      const ACCENTS = [
+        "MEGS", "Megs", "МЕГС", "메그스", "メグス",
+        "梅格斯", "मेग्स", "Μέγκς", "ميغز", "மெக்ஸ்"
+      ];
+
+      const SHORT_PHRASES = [
+        "MEGS", "Megs", "МЕГС", "메그스", "メグス",
+        "梅格斯", "मेग्स", "מגס", "ميغز", "மெக்ஸ்", "মেগস"
+      ];
+
+      const HEAD_WORDS = [
+        ...PHRASES,
+        "MEGS", "MEGS", "Megs", "Megs", "megs",
+        "МЕГС", "메그스", "メグス", "梅格斯", "मेग्स",
+        "మెగ్స్", "மெக்ஸ்", "মেগস", "ميغز", "Μέγκς"
+      ];
+
+      const HEAD_SIZES = [7, 8, 9, 10, 11, 12, 13, 14];
+      const HEAD_WEIGHTS = [2, 4, 5, 5, 4, 2, 1, 0.5];
+
+      function ellipsePoly(cx, cy, rx, ry, points = 160) {
+        const pts = [];
+        for (let i = 0; i < points; i++) {
+          const theta = (2 * Math.PI * i) / points;
+          pts.push([cx + rx * Math.cos(theta), cy + ry * Math.sin(theta)]);
+        }
+        return pts;
+      }
+
+      const HEAD_SHAPES = [
+        ellipsePoly(400, 180, 145, 90, 160),
+        ellipsePoly(330, 180, 120, 83, 160),
+        ellipsePoly(470, 180, 120, 83, 160),
+        ellipsePoly(275, 260, 98, 112, 160),
+        ellipsePoly(525, 260, 98, 112, 160),
+        ellipsePoly(338, 325, 118, 126, 160),
+        ellipsePoly(462, 325, 118, 126, 160),
+        [
+          [230, 330], [290, 365], [348, 414], [400, 532],
+          [452, 414], [510, 365], [570, 330], [522, 452],
+          [400, 542], [278, 452]
+        ]
+      ];
+
+      const STEM = [
+        [378, 493], [422, 493], [427, 752],
+        [408, 772], [390, 760], [374, 600]
+      ];
+
+      const LEFT_LEAF = [
+        [395, 594], [359, 554], [304, 535], [244, 541],
+        [215, 562], [253, 609], [321, 631], [374, 617]
+      ];
+
+      const RIGHT_LEAF = [
+        [406, 619], [442, 581], [491, 561], [553, 578],
+        [578, 600], [535, 640], [476, 660], [425, 649]
+      ];
+
+      const fontStringCache = new Map();
+
+      function hasCharInRange(text, lo, hi) {
+        for (let i = 0; i < text.length; i++) {
+          const code = text.charCodeAt(i);
+          if (code >= lo && code <= hi) return true;
+        }
+        return false;
+      }
+
+      function chooseFontFamily(text) {
+        if (hasCharInRange(text, 0xac00, 0xd7af)) return "'Noto Sans KR', sans-serif";
+        if (hasCharInRange(text, 0x3040, 0x30ff)) return "'Noto Sans JP', sans-serif";
+        if (hasCharInRange(text, 0x4e00, 0x9fff)) return "'Noto Sans SC', sans-serif";
+        if (hasCharInRange(text, 0x0900, 0x097f)) return "'Noto Sans Devanagari', sans-serif";
+        if (hasCharInRange(text, 0x0980, 0x09ff)) return "'Noto Sans Bengali', sans-serif";
+        if (hasCharInRange(text, 0x0c00, 0x0c7f)) return "'Noto Sans Telugu', sans-serif";
+        if (hasCharInRange(text, 0x0b80, 0x0bff)) return "'Noto Sans Tamil', sans-serif";
+        if (hasCharInRange(text, 0x0e00, 0x0e7f)) return "'Noto Sans Thai', sans-serif";
+        if (hasCharInRange(text, 0x0600, 0x06ff)) return "'Noto Sans Arabic', sans-serif";
+        if (hasCharInRange(text, 0x0590, 0x05ff)) return "'Noto Sans Hebrew', sans-serif";
+        return "'Playfair Display', Georgia, 'Times New Roman', serif";
+      }
+
+      function getCanvasFont(text, ptSize) {
+        const family = chooseFontFamily(text);
+        const key = `${family}|${ptSize}`;
+        let fontStr = fontStringCache.get(key);
+        if (!fontStr) {
+          const pxSize = (ptSize * 1.3333).toFixed(2);
+          fontStr = `700 ${pxSize}px ${family}`;
+          fontStringCache.set(key, fontStr);
+        }
+        return fontStr;
+      }
+
+      const measureCanvas = document.createElement("canvas");
+      const measureCtx = measureCanvas.getContext("2d");
+      const widthCache = new Map();
+
+      function measureWordWidth(text, ptSize) {
+        const key = `${text}|${ptSize}`;
+        let w = widthCache.get(key);
+        if (w === undefined) {
+          measureCtx.font = getCanvasFont(text, ptSize);
+          w = measureCtx.measureText(text).width;
+          widthCache.set(key, w);
+        }
+        return w;
+      }
+
+      function polygonSpans(poly, y) {
+        const xs = [];
+        const n = poly.length;
+        for (let i = 0; i < n; i++) {
+          const [x1, y1] = poly[i];
+          const [x2, y2] = poly[(i + 1) % n];
+          if ((y1 <= y && y < y2) || (y2 <= y && y < y1)) {
+            if (y2 !== y1) {
+              xs.push(x1 + ((y - y1) * (x2 - x1)) / (y2 - y1));
+            }
+          }
+        }
+        xs.sort((a, b) => a - b);
+        const spans = [];
+        for (let i = 0; i + 1 < xs.length; i += 2) {
+          spans.push([xs[i], xs[i + 1]]);
+        }
+        return spans;
+      }
+
+      function mergeSpans(spans) {
+        if (!spans.length) return [];
+        const sorted = spans.slice().sort((a, b) => a[0] - b[0]);
+        const merged = [[sorted[0][0], sorted[0][1]]];
+        for (let i = 1; i < sorted.length; i++) {
+          const [lo, hi] = sorted[i];
+          const last = merged[merged.length - 1];
+          if (lo <= last[1] + 1) {
+            last[1] = Math.max(last[1], hi);
+          } else {
+            merged.push([lo, hi]);
+          }
+        }
+        return merged;
+      }
+
+      function shapeSpans(polygons, y) {
+        const raw = [];
+        for (let i = 0; i < polygons.length; i++) {
+          const sp = polygonSpans(polygons[i], y);
+          for (let j = 0; j < sp.length; j++) raw.push(sp[j]);
+        }
+        return mergeSpans(raw);
+      }
+
+      function intersectSpans(aSpans, bSpans, minimum = 15) {
+        const out = [];
+        for (let i = 0; i < aSpans.length; i++) {
+          const a = aSpans[i];
+          for (let j = 0; j < bSpans.length; j++) {
+            const b = bSpans[j];
+            const lo = Math.max(a[0], b[0]);
+            const hi = Math.min(a[1], b[1]);
+            if (hi - lo >= minimum) {
+              out.push([lo, hi]);
+            }
+          }
+        }
+        return mergeSpans(out);
+      }
+
+      function roseColor(rng, x, y, size, edge = false) {
+        const dx = (x - 400) / 210;
+        const dy = (y - 300) / 220;
+        const rad = Math.hypot(dx, dy);
+        let palette;
+        if (rad > 0.82) {
+          palette = ["#8f0b2b", "#ae1238", "#c41d48", "#d52b53"];
+        } else if (rad > 0.48) {
+          palette = ["#b9143d", "#d21e49", "#e33b60", "#f04e73"];
+        } else {
+          palette = ["#c51b49", "#e83c68", "#f16b8b", "#ff91a9"];
+        }
+        if (edge) {
+          palette = palette.concat(["#f5a0b3", "#ef6488"]);
+        }
+        if (size >= 14) {
+          palette = palette.concat(["#ff9ab1", "#ffd0dc"]);
+        }
+        const hex = palette[Math.floor(rng() * palette.length)];
+        return hexToRgb(hex);
+      }
+
+      function greenColor(rng, size) {
+        let palette = ["#3e8034", "#559c3c", "#72b84b", "#91cf62", "#b1e184"];
+        if (size >= 9) {
+          palette = palette.concat(["#a7d486", "#c0e19a"]);
+        }
+        const hex = palette[Math.floor(rng() * palette.length)];
+        return hexToRgb(hex);
+      }
+
+      let roseOrder = [];
+      let roseIndex = 0;
+      let roseSpawnAcc = 0;
+      let roseSpawning = true;
+      let activeRoseWords = [];
+      let allSettledWords = [];
+      let shimmerHighlights = [];
+      let lastShimmerTime = 0;
+      let shimmerRng = createRng(SEED + 99);
+
+      function buildRoseWordLayout() {
+        const rng = createRng(SEED);
+        const phraseCycles = new Map();
+
+        function rngUniform(lo, hi) {
+          return lo + rng() * (hi - lo);
+        }
+
+        function rngChoice(arr) {
+          return arr[Math.floor(rng() * arr.length)];
+        }
+
+        function weightedHeadSize() {
+          const total = HEAD_WEIGHTS.reduce((a, b) => a + b, 0);
+          let r = rng() * total;
+          for (let i = 0; i < HEAD_SIZES.length; i++) {
+            r -= HEAD_WEIGHTS[i];
+            if (r <= 0) return HEAD_SIZES[i];
+          }
+          return HEAD_SIZES[HEAD_SIZES.length - 1];
+        }
+
+        function sizeFor(kind) {
+          if (kind === "head") return weightedHeadSize();
+          if (kind === "stem") return rngChoice([6, 7, 8]);
+          return rngChoice([7, 8, 9, 10]);
+        }
+
+        function phraseFromPool(kind, size) {
+          const isAccent = size >= 14;
+          const pool = isAccent
+            ? ACCENTS
+            : kind !== "head"
+            ? SHORT_PHRASES
+            : HEAD_WORDS;
+          const key = `${kind}|${isAccent ? "accent" : "normal"}`;
+          let state = phraseCycles.get(key);
+          if (!state || state.items.length === 0) {
+            const items = pool.slice();
+            for (let i = items.length - 1; i > 0; i--) {
+              const j = Math.floor(rng() * (i + 1));
+              const tmp = items[i];
+              items[i] = items[j];
+              items[j] = tmp;
+            }
+            state = { items, index: 0 };
+            phraseCycles.set(key, state);
+          }
+          const phrase = state.items[state.index++];
+          if (state.index >= state.items.length) {
+            state.items = [];
+          }
+          return phrase;
+        }
+
+        function buildRegion(polygons, yStart, yEnd, rowH, kind) {
+          const placed = [];
+          const half = rowH / 2;
+          let y = yStart + half;
+
+          while (y < yEnd - half) {
+            const top = shapeSpans(polygons, y - half + 1);
+            const bottom = shapeSpans(polygons, y + half - 1);
+            const row = intersectSpans(
+              top,
+              bottom,
+              kind === "head" ? 19 : 16
+            );
+
+            for (let s = 0; s < row.length; s++) {
+              const margin = kind === "head" ? 3 : 1;
+              const lo = row[s][0] + margin;
+              const hi = row[s][1] - margin;
+              const available = hi - lo;
+              if (available < 18) continue;
+
+              const line = [];
+              let cur = lo + rngUniform(0, Math.min(3, Math.max(1, available * 0.02)));
+
+              while (cur < hi - 15) {
+                const remaining = hi - cur;
+                const candidates = [];
+                const targetWidth = Math.min(74, Math.max(19, remaining * 0.22));
+                const tries = kind === "head" ? 45 : 55;
+
+                for (let t = 0; t < tries; t++) {
+                  const size = sizeFor(kind);
+                  const text = phraseFromPool(kind, size);
+                  const width = measureWordWidth(text, size);
+                  if (
+                    width <= remaining &&
+                    width >= Math.min(18, remaining * 0.2)
+                  ) {
+                    const score =
+                      Math.abs(width - targetWidth) + rngUniform(0, 13);
+                    candidates.push({ score, text, size, width });
+                  }
+                }
+
+                if (candidates.length === 0) break;
+
+                candidates.sort((a, b) => a.score - b.score);
+                const topCount = Math.min(4, candidates.length);
+                const pick = candidates[Math.floor(rng() * topCount)];
+
+                line.push({
+                  x: cur + pick.width / 2,
+                  y,
+                  text: pick.text,
+                  size: pick.size,
+                  width: pick.width,
+                  kind,
+                  font: getCanvasFont(pick.text, pick.size)
+                });
+
+                cur += pick.width + (kind === "head" ? GAP : 1);
+              }
+
+              if (line.length === 0) continue;
+
+              const gapSize = kind === "head" ? GAP : 1;
+              const used =
+                line.reduce((sum, item) => sum + item.width, 0) +
+                Math.max(0, line.length - 1) * gapSize;
+              const slack = Math.max(0, available - used);
+              const extra = line.length > 1 ? slack / (line.length - 1) : 0;
+
+              for (let i = 0; i < line.length; i++) {
+                const item = line[i];
+                item.x += extra * i;
+                item.edge = i === 0 || i === line.length - 1;
+                item.color =
+                  kind === "head"
+                    ? roseColor(rng, item.x, item.y, item.size, item.edge)
+                    : greenColor(rng, item.size);
+                item.dx = rngUniform(-6, 6);
+                placed.push(item);
+              }
+            }
+
+            y += rowH;
+          }
+
+          return placed;
+        }
+
+        const headRowH = Math.ceil(11 * 1.3333 * 1.22) + 1;
+        const leafRowH = Math.ceil(9 * 1.3333 * 1.22) + 1;
+        const stemRowH = Math.ceil(8 * 1.3333 * 1.22) + 1;
+
+        const placed = [
+          ...buildRegion(HEAD_SHAPES, 88, 540, headRowH, "head"),
+          ...buildRegion([LEFT_LEAF], 543, 618, leafRowH, "leaf"),
+          ...buildRegion([RIGHT_LEAF], 575, 651, leafRowH, "leaf"),
+          ...buildRegion([STEM], 492, 773, stemRowH, "stem")
+        ];
+
+        const outer = placed.filter((p) => p.edge);
+        const inner = placed.filter((p) => !p.edge);
+
+        outer.sort((a, b) => {
+          const angA =
+            (Math.atan2(a.y - 300, a.x - 400) + Math.PI * 2) % (Math.PI * 2);
+          const angB =
+            (Math.atan2(b.y - 300, b.x - 400) + Math.PI * 2) % (Math.PI * 2);
+          return angA - angB;
+        });
+
+        for (let i = inner.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          const tmp = inner[i];
+          inner[i] = inner[j];
+          inner[j] = tmp;
+        }
+
+        return outer.concat(inner);
+      }
+
+      function configureRoseCanvas() {
+        viewW = window.innerWidth;
+        viewH = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        bgCanvas.width = Math.round(viewW * dpr);
+        bgCanvas.height = Math.round(viewH * dpr);
+
+        const roseDisplayScale = Math.min((viewW * 0.94) / 800, (viewH * 0.92) / 800);
+        const cssSize = Math.max(200, Math.round(LOGICAL_SIZE * roseDisplayScale));
+        const internalPx = Math.max(1, Math.round(cssSize * dpr));
+
+        roseCanvas.style.width = `${cssSize}px`;
+        roseCanvas.style.height = `${cssSize}px`;
+        roseCanvas.width = internalPx;
+        roseCanvas.height = internalPx;
+
+        settledCanvas.width = internalPx;
+        settledCanvas.height = internalPx;
+
+        redrawSettledCache();
+      }
+
+      function drawSettledWordToCtx(ctx, w) {
+        const scale = roseCanvas.width / LOGICAL_SIZE;
+        ctx.save();
+        ctx.scale(scale, scale);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = w.font;
+
+        const shadowCol = [
+          Math.round(w.color[0] * 0.23),
+          Math.round(w.color[1] * 0.23),
+          Math.round(w.color[2] * 0.23)
+        ];
+        ctx.fillStyle = rgbCss(shadowCol, 0.88);
+        ctx.fillText(w.text, w.x + 1, w.y + 2);
+
+        const haloCol = [
+          Math.round(w.color[0] * 0.35),
+          Math.round(w.color[1] * 0.35),
+          Math.round(w.color[2] * 0.35)
+        ];
+        ctx.fillStyle = rgbCss(haloCol, 0.58);
+        ctx.fillText(w.text, w.x, w.y);
+
+        ctx.fillStyle = rgbCss(w.color, 1);
+        ctx.fillText(w.text, w.x, w.y);
+        ctx.restore();
+      }
+
+      function redrawSettledCache() {
+        settledCtx.clearRect(0, 0, settledCanvas.width, settledCanvas.height);
+        for (let i = 0; i < allSettledWords.length; i++) {
+          drawSettledWordToCtx(settledCtx, allSettledWords[i]);
+        }
+      }
+
+      function resetRoseBloom() {
+        roseIndex = 0;
+        roseSpawnAcc = 0;
+        roseSpawning = true;
+        activeRoseWords = [];
+        allSettledWords = [];
+        shimmerHighlights = [];
+        shimmerRng = createRng(SEED + 99);
+        settledCtx.clearRect(0, 0, settledCanvas.width, settledCanvas.height);
+      }
+
+      function stepRose(now, dt60) {
+        const wPx = roseCanvas.width;
+        const hPx = roseCanvas.height;
+        const scale = wPx / LOGICAL_SIZE;
+
+        roseCtx.clearRect(0, 0, wPx, hPx);
+
+        roseCtx.save();
+        roseCtx.scale(scale, scale);
+        const vig = roseCtx.createRadialGradient(400, 420, 50, 400, 420, 385);
+        vig.addColorStop(0, "rgba(6, 2, 8, 0.38)");
+        vig.addColorStop(0.55, "rgba(6, 2, 8, 0.20)");
+        vig.addColorStop(0.85, "rgba(6, 2, 8, 0.05)");
+        vig.addColorStop(1, "rgba(6, 2, 8, 0)");
+        roseCtx.fillStyle = vig;
+        roseCtx.fillRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
+        roseCtx.restore();
+
+        roseCtx.drawImage(settledCanvas, 0, 0);
+
+        if (roseSpawning && roseOrder.length > 0) {
+          const wordsPer60FpsTick = roseOrder.length / (DURATION_SEC * 60);
+          roseSpawnAcc += wordsPer60FpsTick * dt60;
+
+          while (roseSpawnAcc >= 1 && roseIndex < roseOrder.length) {
+            roseSpawnAcc -= 1;
+            const item = roseOrder[roseIndex++];
+            activeRoseWords.push({
+              ...item,
+              frame: 0
+            });
+          }
+
+          if (roseIndex >= roseOrder.length) {
+            roseSpawning = false;
+          }
+        }
+
+        if (activeRoseWords.length > 0) {
+          roseCtx.save();
+          roseCtx.scale(scale, scale);
+          roseCtx.textAlign = "center";
+          roseCtx.textBaseline = "middle";
+
+          for (let i = activeRoseWords.length - 1; i >= 0; i--) {
+            const p = activeRoseWords[i];
+            p.frame += dt60;
+            const u = clamp(p.frame / ANIM_FRAMES);
+            const eased = 1 - Math.pow(1 - u, 3);
+
+            const px = p.x + p.dx * (1 - eased);
+            const py = p.y - LIFT * (1 - eased);
+
+            roseCtx.font = p.font;
+
+            const shadowCol = [
+              Math.round(p.color[0] * 0.23),
+              Math.round(p.color[1] * 0.23),
+              Math.round(p.color[2] * 0.23)
+            ];
+            roseCtx.fillStyle = rgbCss(shadowCol, eased * 0.88);
+            roseCtx.fillText(p.text, px + 1, py + 2);
+
+            const haloCol = [
+              Math.round(p.color[0] * 0.35),
+              Math.round(p.color[1] * 0.35),
+              Math.round(p.color[2] * 0.35)
+            ];
+            roseCtx.fillStyle = rgbCss(haloCol, eased * eased * 0.58);
+            roseCtx.fillText(p.text, px, py);
+
+            const flash = 0.55 * Math.sin(Math.PI * clamp((u - 0.58) / 0.42));
+            const mainCol = mixRgb(p.color, [255, 212, 224], flash);
+            roseCtx.fillStyle = rgbCss(mainCol, Math.pow(eased, 1.35));
+            roseCtx.fillText(p.text, px, py);
+
+            if (u >= 1) {
+              activeRoseWords.splice(i, 1);
+              allSettledWords.push(p);
+              drawSettledWordToCtx(settledCtx, p);
+            }
+          }
+
+          roseCtx.restore();
+        }
+
+        if (!roseSpawning && activeRoseWords.length === 0 && allSettledWords.length > 0) {
+          if (now - lastShimmerTime >= 145) {
+            lastShimmerTime = now;
+            const pick =
+              allSettledWords[Math.floor(shimmerRng() * allSettledWords.length)];
+            shimmerHighlights.push({
+              word: pick,
+              expires: now + 210
+            });
+          }
+
+          if (shimmerHighlights.length > 0) {
+            roseCtx.save();
+            roseCtx.scale(scale, scale);
+            roseCtx.textAlign = "center";
+            roseCtx.textBaseline = "middle";
+
+            for (let i = shimmerHighlights.length - 1; i >= 0; i--) {
+              const s = shimmerHighlights[i];
+              if (now >= s.expires) {
+                shimmerHighlights.splice(i, 1);
+                continue;
+              }
+              const w = s.word;
+              const highlightCol = mixRgb(w.color, [255, 209, 224], 0.58);
+              roseCtx.font = w.font;
+              roseCtx.shadowColor = "rgba(255, 195, 215, 0.75)";
+              roseCtx.shadowBlur = 6;
+              roseCtx.fillStyle = rgbCss(highlightCol, 1);
+              roseCtx.fillText(w.text, w.x, w.y);
+            }
+
+            roseCtx.restore();
+          }
+        }
+      }
+
+      /* --------------------------------------------------------------------------
+         INITIALIZATION & 60FPS ANIMATION LOOP
+         -------------------------------------------------------------------------- */
+      let lastFrameTime = performance.now();
+
+      function mainLoop(now) {
+        const elapsedMs = Math.min(now - lastFrameTime, 50);
+        lastFrameTime = now;
+        const dt60 = elapsedMs / (1000 / 60);
+
+        stepButterflyTunnel(now, dt60);
+        stepRose(now, dt60);
+
+        requestAnimationFrame(mainLoop);
+      }
+
+      async function init() {
+        configureRoseCanvas();
+
+        if (document.fonts && document.fonts.ready) {
+          await Promise.race([
+            document.fonts.ready,
+            new Promise((resolve) => setTimeout(resolve, 2500))
+          ]);
+        }
+
+        widthCache.clear();
+        roseOrder = buildRoseWordLayout();
+        resetRoseBloom();
+
+        window.addEventListener("resize", configureRoseCanvas, { passive: true });
+        window.addEventListener("orientationchange", () => {
+          setTimeout(configureRoseCanvas, 80);
+        });
+
+        const replayBtn = document.getElementById("replayBtn");
+        if (replayBtn) {
+          replayBtn.addEventListener("click", resetRoseBloom);
+        }
+
+        lastFrameTime = performance.now();
+        requestAnimationFrame(mainLoop);
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
         init();
       }
-    }
-    window.addEventListener("resize", handleResize);
-
-    // "MEGS" across English, Cyrillic, Korean, Japanese, Chinese, Hindi, Greek, Thai, Hebrew, Arabic, Telugu, Tamil, Bengali
-    const MEGS_PHRASES = [
-      "MEGS", "Megs", "megs", "МЕГС", "Мегс",
-      "메그스", "メグス", "梅格斯", "मेग्स",
-      "Μέγκς", "เมกส์", "מגס", "ميغز",
-      "మెగ్స్", "மெக்ஸ்", "মেগস"
-    ];
-
-    const MEGS_ACCENTS = [
-      "MEGS", "Megs", "МЕГС", "메그스", "メグス",
-      "梅格斯", "मेग्स", "Μέγκς", "ميغز", "மெக்ஸ்"
-    ];
-
-    const HEAD_WORDS = [
-      ...MEGS_PHRASES,
-      "MEGS", "MEGS", "Megs", "Megs", "megs",
-      "МЕГС", "메그스", "メグス", "梅格斯", "मेग्स",
-      "మెగ్స్", "மெக்ஸ்", "মেগস", "ميغز", "Μέγκς"
-    ];
-
-    // "KISHORE" across all 13 scripts/languages for the green stem
-    const STEM_WORDS = [
-      "KISHORE", "Kishore",
-      "КИШОР",                // Cyrillic
-      "키쇼르",                // Korean
-      "キショール",             // Japanese
-      "基肖尔",                // Chinese
-      "किशोर",                // Hindi
-      "Κισόρ",                // Greek
-      "คิชอร์",                // Thai
-      "קישור",                // Hebrew
-      "كيشور",                // Arabic
-      "కిషోర్",               // Telugu
-      "கிஷோர்",               // Tamil
-      "কিশোর"                 // Bengali
-    ];
-
-    // "KISHORE" in all 13 scripts/languages PLUS prominent "KISHH" / "Kishh" for the green leaves
-    const LEAF_WORDS = [
-      "KISHH", "Kishh", "KISHH", "Kishh",
-      ...STEM_WORDS
-    ];
-
-    const PC_HEAD_SIZES = [8, 9, 10, 11, 12, 13, 14, 15];
-    const PC_HEAD_WEIGHTS = [2, 4, 5, 5, 4, 2, 1, 0.5];
-
-    const MOBILE_HEAD_SIZES = [11, 12, 13, 14, 15, 16, 17];
-    const MOBILE_HEAD_WEIGHTS = [2.5, 4.5, 5, 5, 4, 2, 1];
-
-    const THEMES = {
-      crimson: {
-        btn: "#e33b60",
-        outer: ["#8f0b2b", "#ae1238", "#c41d48", "#d52b53"],
-        mid: ["#b9143d", "#d21e49", "#e33b60", "#f04e73"],
-        inner: ["#c51b49", "#e83c68", "#f16b8b", "#ff91a9"],
-        edge: ["#f5a0b3", "#ef6488"],
-        accent: ["#ff9ab1", "#ffd0dc"],
-        green: ["#3e8034", "#559c3c", "#72b84b", "#91cf62", "#b1e184"],
-        flash: [255, 212, 224]
-      },
-      cyberpunk: {
-        btn: "#d500f9",
-        outer: ["#4a0072", "#7b1fa2", "#9c27b0", "#ba68c8"],
-        mid: ["#aa00ff", "#d500f9", "#e040fb", "#ff4081"],
-        inner: ["#f50057", "#ff1744", "#00e5ff", "#18ffff"],
-        edge: ["#84ffff", "#ff80ab"],
-        accent: ["#ffffff", "#00e5ff"],
-        green: ["#004d40", "#00796b", "#00bfa5", "#1de9b6", "#64ffda"],
-        flash: [0, 229, 255]
-      },
-      gold: {
-        btn: "#c79a00",
-        outer: ["#6d4c00", "#8d6e00", "#b28900", "#c79a00"],
-        mid: ["#d4af37", "#e6c200", "#ffd54f", "#ffca28"],
-        inner: ["#ffe082", "#ffecb3", "#fff8e1", "#ffd740"],
-        edge: ["#fff9c4", "#ffe57f"],
-        accent: ["#ffffff", "#fffde7"],
-        green: ["#2e4d32", "#3e6b44", "#558b5c", "#74a87b", "#96c79c"],
-        flash: [255, 253, 231]
-      },
-      ocean: {
-        btn: "#0096c7",
-        outer: ["#013a63", "#01497c", "#014f86", "#2a6f97"],
-        mid: ["#2c7da0", "#468faf", "#61a5c2", "#89c2d9"],
-        inner: ["#a9d6e5", "#90e0ef", "#caf0f8", "#48cae4"],
-        edge: ["#caf0f8", "#ade8f4"],
-        accent: ["#ffffff", "#e0fbfc"],
-        green: ["#1b4332", "#2d6a4f", "#40916c", "#52b788", "#74c69d"],
-        flash: [202, 240, 248]
-      }
-    };
-
-    let currentTheme = "crimson";
-
-    // Deterministic seeded PRNG for consistent rose layout
-    function createRng(seed) {
-      return function () {
-        let t = (seed += 0x6d2b79f5);
-        t = Math.imul(t ^ (t >>> 15), t | 1);
-        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-      };
-    }
-
-    let rng = createRng(17);
-
-    function randChoice(arr) {
-      return arr[Math.floor(rng() * arr.length)];
-    }
-
-    function weightedChoice(items, weights) {
-      const total = weights.reduce((a, b) => a + b, 0);
-      let r = rng() * total;
-      for (let i = 0; i < items.length; i++) {
-        if (r < weights[i]) return items[i];
-        r -= weights[i];
-      }
-      return items[items.length - 1];
-    }
-
-    function hexToRgb(hex) {
-      const h = hex.replace("#", "");
-      return [
-        parseInt(h.substring(0, 2), 16),
-        parseInt(h.substring(2, 4), 16),
-        parseInt(h.substring(4, 6), 16)
-      ];
-    }
-
-    const BGC = hexToRgb(BG);
-
-    function mixRgb(c1, c2, k) {
-      return [
-        Math.round(c1[0] + (c2[0] - c1[0]) * k),
-        Math.round(c1[1] + (c2[1] - c1[1]) * k),
-        Math.round(c1[2] + (c2[2] - c1[2]) * k)
-      ];
-    }
-
-    function rgbStr(c) {
-      return `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
-    }
-
-    function ellipsePoly(cx, cy, rx, ry, points = 160) {
-      const pts = [];
-      for (let i = 0; i < points; i++) {
-        const a = (2 * Math.PI * i) / points;
-        pts.push([cx + rx * Math.cos(a), cy + ry * Math.sin(a)]);
-      }
-      return pts;
-    }
-
-    // Rose flower head, stem, and leaf polygon boundaries
-    const HEAD_SHAPES = [
-      ellipsePoly(400, 180, 145, 90),
-      ellipsePoly(330, 180, 120, 83),
-      ellipsePoly(470, 180, 120, 83),
-      ellipsePoly(275, 260, 98, 112),
-      ellipsePoly(525, 260, 98, 112),
-      ellipsePoly(338, 325, 118, 126),
-      ellipsePoly(462, 325, 118, 126),
-      [
-        [230, 330], [290, 365], [348, 414], [400, 532],
-        [452, 414], [510, 365], [570, 330], [522, 452],
-        [400, 542], [278, 452]
-      ]
-    ];
-
-    const STEM = [
-      [378, 493], [422, 493], [427, 752],
-      [408, 772], [390, 760], [374, 600]
-    ];
-
-    const LEFT_LEAF = [
-      [395, 594], [359, 554], [304, 535], [244, 541],
-      [215, 562], [253, 609], [321, 631], [374, 617]
-    ];
-
-    const RIGHT_LEAF = [
-      [406, 619], [442, 581], [491, 561], [553, 578],
-      [578, 600], [535, 640], [476, 660], [425, 649]
-    ];
-
-    function polygonSpans(poly, y) {
-      const xs = [];
-      for (let i = 0; i < poly.length; i++) {
-        const [x1, y1] = poly[i];
-        const [x2, y2] = poly[(i + 1) % poly.length];
-        if ((y1 <= y && y < y2) || (y2 <= y && y < y1)) {
-          if (y2 !== y1) {
-            xs.push(x1 + ((y - y1) * (x2 - x1)) / (y2 - y1));
-          }
-        }
-      }
-      xs.sort((a, b) => a - b);
-      const spans = [];
-      for (let i = 0; i + 1 < xs.length; i += 2) {
-        spans.push([xs[i], xs[i + 1]]);
-      }
-      return spans;
-    }
-
-    function mergeSpans(spans) {
-      if (!spans.length) return [];
-      spans.sort((a, b) => a[0] - b[0]);
-      const merged = [[spans[0][0], spans[0][1]]];
-      for (let i = 1; i < spans.length; i++) {
-        const [lo, hi] = spans[i];
-        if (lo <= merged[merged.length - 1][1] + 1) {
-          merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], hi);
-        } else {
-          merged.push([lo, hi]);
-        }
-      }
-      return merged;
-    }
-
-    function shapeSpans(polygons, y) {
-      let raw = [];
-      for (const poly of polygons) {
-        raw = raw.concat(polygonSpans(poly, y));
-      }
-      return mergeSpans(raw);
-    }
-
-    function intersectSpans(aSpans, bSpans, minimum = 15) {
-      const out = [];
-      for (const a of aSpans) {
-        for (const b of bSpans) {
-          const lo = Math.max(a[0], b[0]);
-          const hi = Math.min(a[1], b[1]);
-          if (hi - lo >= minimum) {
-            out.push([lo, hi]);
-          }
-        }
-      }
-      return mergeSpans(out);
-    }
-
-    // Subtly lift dark outer/green shade luminance on mobile so every script pops against #060208
-    function liftDarkShade(rgb, strength = 0.24) {
-      const lum = 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2];
-      if (lum >= 135) return rgb;
-      const factor = ((135 - lum) / 135) * strength;
-      return [
-        Math.min(255, Math.round(rgb[0] + (255 - rgb[0]) * factor)),
-        Math.min(255, Math.round(rgb[1] + (255 - rgb[1]) * factor)),
-        Math.min(255, Math.round(rgb[2] + (255 - rgb[2]) * factor))
-      ];
-    }
-
-    function assignColors(items) {
-      const theme = THEMES[currentTheme];
-      const accentThreshold = isMobile ? 16 : 14;
-      for (const item of items) {
-        if (item.kind === "head") {
-          const dx = (item.x - 400) / 210;
-          const dy = (item.y - 300) / 220;
-          const rad = Math.sqrt(dx * dx + dy * dy);
-          let palette = rad > 0.82 ? [...theme.outer] : rad > 0.48 ? [...theme.mid] : [...theme.inner];
-          if (item.edge) palette.push(...theme.edge);
-          if (item.size >= accentThreshold) palette.push(...theme.accent);
-          const base = hexToRgb(randChoice(palette));
-          item.color = isMobile && rad > 0.72 ? liftDarkShade(base, 0.24) : base;
-        } else {
-          const base = hexToRgb(randChoice(theme.green));
-          item.color = isMobile ? liftDarkShade(base, 0.28) : base;
-        }
-      }
-    }
-
-    // Select "MEGS" for the flower head, "KISHORE" for the stem, and "KISHORE" + "KISHH" for leaves
-    let phraseCycles = {};
-    function phraseFromPool(poolName, size) {
-      const accentThreshold = isMobile ? 16 : 14;
-      const isAccent = poolName === "head" && size >= accentThreshold;
-      const pool =
-        poolName === "leaf"
-          ? LEAF_WORDS
-          : poolName === "stem"
-          ? STEM_WORDS
-          : isAccent
-          ? MEGS_ACCENTS
-          : HEAD_WORDS;
-
-      const key = `${poolName}_${isAccent ? "accent" : "normal"}`;
-      if (!phraseCycles[key] || phraseCycles[key].items.length === 0) {
-        const items = [...pool];
-        for (let i = items.length - 1; i > 0; i--) {
-          const j = Math.floor(rng() * (i + 1));
-          [items[i], items[j]] = [items[j], items[i]];
-        }
-        phraseCycles[key] = { items, index: 0 };
-      }
-      const state = phraseCycles[key];
-      const phrase = state.items[state.index++];
-      if (state.index >= state.items.length) state.items = [];
-      return phrase;
-    }
-
-    function sizeFor(poolName) {
-      if (isMobile) {
-        if (poolName === "head") return weightedChoice(MOBILE_HEAD_SIZES, MOBILE_HEAD_WEIGHTS);
-        return randChoice(poolName === "stem" ? [9, 10, 11] : [10, 11, 12, 13]);
-      }
-      if (poolName === "head") return weightedChoice(PC_HEAD_SIZES, PC_HEAD_WEIGHTS);
-      return randChoice(poolName === "stem" ? [6.5, 7.5, 8.5] : [7.5, 8.5, 9.5, 10.5]);
-    }
-
-    function setFont(size) {
-      ctx.font = `bold ${size}px "Georgia", "Noto Sans", "Segoe UI", sans-serif`;
-    }
-
-    function buildRegion(polygons, yStart, yEnd, rowH, kind) {
-      const placed = [];
-      const half = rowH / 2;
-      const headGap = isMobile ? 4 : 3;
-      let y = yStart + half;
-
-      while (y < yEnd - half) {
-        const top = shapeSpans(polygons, y - half + 1);
-        const bottom = shapeSpans(polygons, y + half - 1);
-        const row = intersectSpans(top, bottom, kind === "head" ? 19 : 16);
-
-        for (let [lo, hi] of row) {
-          const margin = kind === "head" ? 3 : 1;
-          lo += margin;
-          hi -= margin;
-          const available = hi - lo;
-          if (available < 18) continue;
-
-          const line = [];
-          let cur = lo + rng() * Math.min(3, Math.max(1, available * 0.02));
-
-          while (cur < hi - 15) {
-            const remaining = hi - cur;
-            const candidates = [];
-            const targetWidth = Math.min(74, Math.max(19, remaining * 0.22));
-            const tries = kind === "head" ? 45 : 70;
-
-            for (let t = 0; t < tries; t++) {
-              const size = sizeFor(kind);
-              const text = phraseFromPool(kind, size);
-              setFont(size);
-              const width = ctx.measureText(text).width;
-              if (width <= remaining && width >= Math.min(16, remaining * 0.18)) {
-                const score = Math.abs(width - targetWidth) + rng() * 13;
-                candidates.push({ score, text, size, width });
-              }
-            }
-
-            // Fallback fit for narrow stem tip on mobile so no rows are left blank
-            if (!candidates.length && kind !== "head" && isMobile) {
-              for (let t = 0; t < 35; t++) {
-                const size = sizeFor(kind) - 1.5;
-                const text = phraseFromPool(kind, size);
-                setFont(size);
-                const width = ctx.measureText(text).width;
-                if (width <= remaining && width >= 14) {
-                  candidates.push({ score: Math.abs(width - remaining * 0.8), text, size, width });
-                }
-              }
-            }
-
-            if (!candidates.length) break;
-            candidates.sort((a, b) => a.score - b.score);
-            const pick = candidates[Math.floor(rng() * Math.min(4, candidates.length))];
-
-            line.push({
-              x: cur + pick.width / 2,
-              y,
-              text: pick.text,
-              size: pick.size,
-              width: pick.width,
-              kind
-            });
-            cur += pick.width + (kind === "head" ? headGap : 1);
-          }
-
-          if (!line.length) continue;
-
-          const used =
-            line.reduce((sum, it) => sum + it.width, 0) +
-            Math.max(0, line.length - 1) * (kind === "head" ? headGap : 1);
-          const slack = Math.max(0, available - used);
-          const extra = line.length > 1 ? slack / (line.length - 1) : 0;
-
-          line.forEach((item, i) => {
-            item.x += extra * i;
-            item.edge = i === 0 || i === line.length - 1;
-            placed.push(item);
-          });
-        }
-        y += rowH;
-      }
-      return placed;
-    }
-
-    let order = [];
-    let spawned = [];
-    let spawnIndex = 0;
-    let acc = 0;
-    let animId = null;
-
-    function init() {
-      if (animId) cancelAnimationFrame(animId);
-      setupCanvasResolution();
-      rng = createRng(17);
-      phraseCycles = {};
-
-      const headRowH = isMobile ? 16 : 14;
-      const leafRowH = isMobile ? 13 : 11;
-      const stemRowH = isMobile ? 12 : 10;
-
-      let placed = [
-        ...buildRegion(HEAD_SHAPES, 88, 540, headRowH, "head"),
-        ...buildRegion([LEFT_LEAF], 543, 618, leafRowH, "leaf"),
-        ...buildRegion([RIGHT_LEAF], 575, 651, leafRowH, "leaf"),
-        ...buildRegion([STEM], 492, 773, stemRowH, "stem")
-      ];
-
-      assignColors(placed);
-
-      const outer = placed.filter((p) => p.edge);
-      const inner = placed.filter((p) => !p.edge);
-
-      outer.sort((a, b) => {
-        const angA = (Math.atan2(a.y - 300, a.x - 400) + 2 * Math.PI) % (2 * Math.PI);
-        const angB = (Math.atan2(b.y - 300, b.x - 400) + 2 * Math.PI) % (2 * Math.PI);
-        return angA - angB;
-      });
-      inner.sort(() => rng() - 0.5);
-
-      order = [...outer, ...inner].map((p) => ({
-        ...p,
-        frame: 0,
-        dx: (rng() - 0.5) * 12,
-        shimmerTimer: 0
-      }));
-
-      spawned = [];
-      spawnIndex = 0;
-      acc = 0;
-
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      loop();
-    }
-
-    // Touch / click ripple shimmer mapped accurately to either PC or cropped mobile viewport
-    function triggerTouchSparkle(clientX, clientY) {
-      const rect = canvas.getBoundingClientRect();
-      const x = viewX + ((clientX - rect.left) / rect.width) * viewW;
-      const y = viewY + ((clientY - rect.top) / rect.height) * viewH;
-      for (const p of spawned) {
-        const dist = Math.hypot(p.x - x, p.y - y);
-        if (dist < 110) {
-          p.shimmerTimer = Math.max(p.shimmerTimer, Math.round(18 * (1 - dist / 110)));
-        }
-      }
-    }
-
-    canvas.addEventListener("pointerdown", (e) => {
-      triggerTouchSparkle(e.clientX, e.clientY);
-    });
-
-    function loop() {
-      ctx.fillStyle = BG;
-      ctx.fillRect(viewX, viewY, viewW, viewH);
-
-      const rate = order.length / (DURATION * 60);
-      if (spawnIndex < order.length) {
-        acc += rate;
-        while (acc >= 1 && spawnIndex < order.length) {
-          acc -= 1;
-          spawned.push(order[spawnIndex++]);
-        }
-      }
-
-      const flashColor = THEMES[currentTheme].flash;
-
-      if (spawnIndex >= order.length && spawned.length > 0 && Math.random() < 0.25) {
-        const target = spawned[Math.floor(Math.random() * spawned.length)];
-        target.shimmerTimer = 14;
-      }
-
-      for (const p of spawned) {
-        if (p.frame < ANIM) p.frame++;
-        const u = Math.min(1, p.frame / ANIM);
-        const eased = 1 - Math.pow(1 - u, 3);
-
-        const px = p.x + p.dx * (1 - eased);
-        const py = p.y - LIFT * (1 - eased);
-
-        setFont(p.size);
-
-        const shadowCol = mixRgb(BGC, p.color.map((c) => c * 0.23), eased);
-        ctx.fillStyle = rgbStr(shadowCol);
-        ctx.fillText(p.text, px + 1, py + 2);
-
-        let flash = 0;
-        if (u < 1) {
-          const fPhase = Math.max(0, Math.min(1, (u - 0.58) / 0.42));
-          flash = 0.55 * Math.sin(Math.PI * fPhase);
-        } else if (p.shimmerTimer > 0) {
-          flash = 0.55 * Math.sin((Math.PI * p.shimmerTimer) / 14);
-          p.shimmerTimer--;
-        }
-
-        const baseCol = mixRgb(BGC, p.color, Math.pow(eased, 1.35));
-        const finalCol = mixRgb(baseCol, flashColor, flash);
-
-        ctx.fillStyle = rgbStr(finalCol);
-        ctx.fillText(p.text, px, py);
-      }
-
-      animId = requestAnimationFrame(loop);
-    }
-
-    function setTheme(themeName, btn) {
-      currentTheme = themeName;
-      document.querySelectorAll(".controls button").forEach((b) => {
-        b.classList.remove("active");
-        b.style.background = "";
-        b.style.borderColor = "";
-      });
-      btn.classList.add("active");
-      btn.style.background = THEMES[themeName].btn;
-      btn.style.borderColor = THEMES[themeName].btn;
-      assignColors(order);
-    }
-
-    function replay() {
-      init();
-    }
-
-    window.onload = function () {
-      init();
-    };
+    })();
   </script>
 </body>
 </html>
